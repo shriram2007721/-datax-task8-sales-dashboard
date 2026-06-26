@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Superstore Sales Dashboard — Task 8</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f0e17;color:#fff;font-family:'Segoe UI',sans-serif;min-height:100vh}
+  .header{background:#1a1a2e;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333355}
+  .header h1{font-size:1.5rem;font-weight:700}
+  .header span{color:#aaaacc;font-size:.9rem}
+  .filters{padding:14px 28px;background:#13122a;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #222244}
+  .filters label{color:#aaaacc;font-size:.88rem;margin-right:4px}
+  .btn{padding:6px 14px;border-radius:20px;border:1.5px solid #444466;background:transparent;color:#aaaacc;cursor:pointer;font-size:.82rem;transition:.2s}
+  .btn:hover{border-color:#6c63ff;color:#fff}
+  .btn.active{background:#6c63ff;border-color:#6c63ff;color:#fff;font-weight:600}
+  .sep{width:1px;height:24px;background:#333355;margin:0 6px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 28px}
+  .kpi{background:#1a1a2e;border-radius:12px;padding:20px;text-align:center;border:1.5px solid #333355}
+  .kpi .val{font-size:1.8rem;font-weight:700;margin-bottom:6px}
+  .kpi .lbl{font-size:.82rem;color:#aaaacc}
+  .kpi:nth-child(1) .val{color:#6c63ff}
+  .kpi:nth-child(2) .val{color:#3aaf85}
+  .kpi:nth-child(3) .val{color:#f0a500}
+  .kpi:nth-child(4) .val{color:#e05c5c}
+  .charts{display:grid;grid-template-columns:3fr 1.2fr;gap:16px;padding:0 28px 20px}
+  .charts2{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 28px 28px}
+  .card{background:#1a1a2e;border-radius:12px;padding:18px;border:1px solid #222244}
+  .card h3{font-size:.95rem;color:#ccc;margin-bottom:14px;font-weight:600}
+  canvas{max-height:280px}
+  .footer{text-align:center;padding:14px;color:#555577;font-size:.8rem;border-top:1px solid #222244}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 Superstore Sales Dashboard</h1>
+  <span>Jan 2023 – Dec 2024 &nbsp;|&nbsp; Task 8 — DataX Labs Internship</span>
+</div>
+
+<div class="filters">
+  <label>REGION:</label>
+  <button class="btn active" onclick="setFilter('region','all')">All</button>
+  <button class="btn" onclick="setFilter('region','West')">West</button>
+  <button class="btn" onclick="setFilter('region','East')">East</button>
+  <button class="btn" onclick="setFilter('region','Central')">Central</button>
+  <button class="btn" onclick="setFilter('region','South')">South</button>
+  <div class="sep"></div>
+  <label>CATEGORY:</label>
+  <button class="btn active" onclick="setFilter('cat','all')">All</button>
+  <button class="btn" onclick="setFilter('cat','Technology')">Technology</button>
+  <button class="btn" onclick="setFilter('cat','Furniture')">Furniture</button>
+  <button class="btn" onclick="setFilter('cat','Office Supplies')">Office Supplies</button>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="val" id="kpi-revenue">—</div><div class="lbl">💰 Total Revenue</div></div>
+  <div class="kpi"><div class="val" id="kpi-profit">—</div><div class="lbl">📈 Total Profit</div></div>
+  <div class="kpi"><div class="val" id="kpi-margin">—</div><div class="lbl">🎯 Profit Margin</div></div>
+  <div class="kpi"><div class="val" id="kpi-orders">—</div><div class="lbl">📦 Total Orders</div></div>
+</div>
+
+<div class="charts">
+  <div class="card"><h3>📈 Monthly Sales & Profit Trend</h3><canvas id="lineChart"></canvas></div>
+  <div class="card"><h3>🍩 Sales by Category</h3><canvas id="donutChart"></canvas></div>
+</div>
+<div class="charts2">
+  <div class="card"><h3>🗺️ Sales by Region</h3><canvas id="barChart"></canvas></div>
+  <div class="card"><h3>📦 Top Sub-Categories by Sales</h3><canvas id="hbarChart"></canvas></div>
+</div>
+
+<div class="footer">Built with Python + Chart.js &nbsp;|&nbsp; DataX Labs Data Analyst Internship — Task 8</div>
+
+<script>
+const ALL_DATA = {"all": {"kpis": {"revenue": "\u20b95.31 Cr", "profit": "\u20b967.4 L", "margin": "12.7%", "orders": "2,317"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [22.29, 15.98, 11.14, 16.7, 14.48, 20.55, 11.1, 18.97, 14.75, 28.76, 28.69, 27.46, 26.23, 19.58, 17.49, 18.41, 26.99, 18.71, 19.4, 23.41, 25.5, 30.83, 35.58, 38.09], "profit": [2.65, 1.98, 1.35, 1.87, 2.31, 2.43, 1.56, 2.45, 2.12, 3.94, 3.73, 3.4, 3.27, 2.28, 2.21, 2.1, 3.16, 2.41, 2.04, 2.88, 3.43, 4.26, 4.71, 4.87]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [171.95, 137.03, 125.05, 97.08], "profit": [21.15, 18.27, 15.27, 12.72]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [381.53, 140.09, 9.49]}, "sub": {"labels": ["Laptops", "Phones", "Tables", "Printers", "Chairs", "Bookcases", "Storage", "Accessories"], "sales": [244.23, 81.04, 63.84, 45.62, 37.02, 24.84, 14.39, 10.63]}}, "r_Central": {"kpis": {"revenue": "\u20b91.25 Cr", "profit": "\u20b915.3 L", "margin": "12.2%", "orders": "524"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [4.64, 2.0, 3.76, 0.93, 1.53, 6.42, 2.3, 4.56, 2.86, 12.36, 7.84, 5.11, 7.03, 7.34, 6.39, 5.57, 4.36, 3.97, 4.4, 7.82, 3.97, 5.64, 7.57, 6.68], "profit": [0.54, 0.28, 0.44, 0.15, 0.3, 0.7, 0.4, 0.64, 0.5, 1.62, 1.0, 0.66, 0.72, 0.8, 0.74, 0.44, 0.57, 0.4, 0.4, 0.81, 0.57, 0.74, 0.88, 0.97]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [171.95, 137.03, 125.05, 97.08], "profit": [21.15, 18.27, 15.27, 12.72]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [88.83, 34.2, 2.02]}, "sub": {"labels": ["Laptops", "Tables", "Phones", "Printers", "Chairs", "Bookcases", "Storage", "Accessories"], "sales": [59.96, 16.02, 14.87, 12.01, 10.47, 3.96, 3.76, 1.99]}}, "r_East": {"kpis": {"revenue": "\u20b91.37 Cr", "profit": "\u20b918.3 L", "margin": "13.3%", "orders": "646"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [6.14, 5.31, 1.5, 5.74, 3.83, 4.23, 2.39, 5.87, 5.3, 8.75, 5.15, 10.08, 5.18, 3.46, 3.94, 4.15, 9.62, 3.71, 3.23, 6.37, 6.69, 9.59, 7.53, 9.26], "profit": [0.76, 0.79, 0.25, 0.73, 0.57, 0.64, 0.32, 0.71, 0.75, 1.08, 0.65, 1.1, 0.72, 0.43, 0.5, 0.64, 1.03, 0.53, 0.56, 0.98, 1.05, 1.31, 1.08, 1.08]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [171.95, 137.03, 125.05, 97.08], "profit": [21.15, 18.27, 15.27, 12.72]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [97.71, 36.52, 2.8]}, "sub": {"labels": ["Laptops", "Phones", "Tables", "Printers", "Chairs", "Bookcases", "Storage", "Accessories"], "sales": [62.67, 19.59, 14.89, 12.15, 10.33, 6.84, 4.46, 3.3]}}, "r_South": {"kpis": {"revenue": "\u20b90.97 Cr", "profit": "\u20b912.7 L", "margin": "13.1%", "orders": "446"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [3.89, 4.46, 1.6, 6.68, 5.54, 3.24, 2.85, 4.5, 1.18, 3.05, 5.23, 5.76, 3.32, 4.25, 1.92, 4.06, 0.7, 1.79, 3.73, 4.23, 3.34, 7.68, 4.95, 9.12], "profit": [0.44, 0.49, 0.2, 0.75, 0.79, 0.51, 0.36, 0.62, 0.16, 0.41, 0.71, 0.71, 0.48, 0.63, 0.26, 0.46, 0.1, 0.23, 0.43, 0.5, 0.46, 1.2, 0.58, 1.26]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [171.95, 137.03, 125.05, 97.08], "profit": [21.15, 18.27, 15.27, 12.72]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [68.12, 27.13, 1.83]}, "sub": {"labels": ["Laptops", "Phones", "Tables", "Printers", "Chairs", "Bookcases", "Storage", "Accessories"], "sales": [39.17, 17.06, 13.33, 9.86, 6.83, 4.83, 2.13, 2.04]}}, "r_West": {"kpis": {"revenue": "\u20b91.72 Cr", "profit": "\u20b921.1 L", "margin": "12.3%", "orders": "701"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [7.62, 4.21, 4.29, 3.36, 3.57, 6.66, 3.56, 4.04, 5.41, 4.59, 10.47, 6.52, 10.71, 4.52, 5.24, 4.63, 12.31, 9.24, 8.05, 4.99, 11.51, 7.93, 15.53, 13.02], "profit": [0.91, 0.43, 0.47, 0.24, 0.65, 0.58, 0.48, 0.48, 0.72, 0.84, 1.37, 0.93, 1.35, 0.41, 0.71, 0.56, 1.46, 1.24, 0.64, 0.59, 1.35, 1.01, 2.16, 1.56]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [171.95, 137.03, 125.05, 97.08], "profit": [21.15, 18.27, 15.27, 12.72]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [126.87, 42.24, 2.84]}, "sub": {"labels": ["Laptops", "Phones", "Tables", "Printers", "Chairs", "Bookcases", "Storage", "Accessories"], "sales": [82.43, 29.53, 19.6, 11.6, 9.39, 9.21, 4.04, 3.3]}}, "c_Furniture": {"kpis": {"revenue": "\u20b91.40 Cr", "profit": "\u20b921.6 L", "margin": "15.4%", "orders": "785"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [4.21, 5.25, 3.93, 3.74, 3.68, 4.45, 4.97, 4.23, 6.02, 7.84, 9.5, 6.88, 7.5, 3.89, 5.77, 4.27, 3.81, 5.11, 4.99, 6.22, 6.68, 8.59, 10.36, 8.19], "profit": [0.64, 0.86, 0.55, 0.5, 0.63, 0.75, 0.69, 0.67, 0.88, 1.27, 1.45, 1.12, 1.16, 0.62, 0.86, 0.66, 0.62, 0.81, 0.69, 0.93, 1.04, 1.38, 1.53, 1.24]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [42.24, 36.52, 34.2, 27.13], "profit": [6.26, 5.77, 5.26, 4.27]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [381.53, 140.09, 9.49]}, "sub": {"labels": ["Tables", "Chairs", "Bookcases", "Storage"], "sales": [63.84, 37.02, 24.84, 14.39]}}, "c_Office_Supplies": {"kpis": {"revenue": "\u20b90.09 Cr", "profit": "\u20b93.4 L", "margin": "35.7%", "orders": "780"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [0.36, 0.16, 0.31, 0.32, 0.38, 0.41, 0.3, 0.45, 0.29, 0.53, 0.68, 0.31, 0.24, 0.17, 0.36, 0.32, 0.33, 0.34, 0.49, 0.29, 0.36, 0.53, 0.77, 0.8], "profit": [0.12, 0.06, 0.12, 0.12, 0.14, 0.14, 0.1, 0.15, 0.11, 0.19, 0.24, 0.11, 0.08, 0.06, 0.13, 0.12, 0.12, 0.13, 0.17, 0.11, 0.12, 0.19, 0.29, 0.29]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [2.84, 2.8, 2.02, 1.83], "profit": [1.02, 0.98, 0.73, 0.66]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [381.53, 140.09, 9.49]}, "sub": {"labels": ["Binders", "Paper", "Pens & Art", "Envelopes"], "sales": [4.06, 2.67, 1.66, 1.11]}}, "c_Technology": {"kpis": {"revenue": "\u20b93.82 Cr", "profit": "\u20b942.5 L", "margin": "11.1%", "orders": "752"}, "monthly": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "sales": [17.72, 10.57, 6.9, 12.64, 10.42, 15.69, 5.83, 14.29, 8.44, 20.38, 18.52, 20.27, 18.49, 15.52, 11.36, 13.82, 22.85, 13.26, 13.92, 16.91, 18.46, 21.72, 24.45, 29.09], "profit": [1.9, 1.06, 0.68, 1.25, 1.53, 1.54, 0.77, 1.62, 1.13, 2.48, 2.04, 2.17, 2.04, 1.6, 1.22, 1.32, 2.42, 1.47, 1.18, 1.84, 2.27, 2.69, 2.89, 3.34]}, "region": {"labels": ["West", "East", "Central", "South"], "sales": [126.87, 97.71, 88.83, 68.12], "profit": [13.87, 11.52, 9.28, 7.8]}, "category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [381.53, 140.09, 9.49]}, "sub": {"labels": ["Laptops", "Phones", "Printers", "Accessories"], "sales": [244.23, 81.04, 45.62, 10.63]}}};
+let activeRegion = 'all', activeCat = 'all';
+
+const COLORS = ['#6c63ff','#3aaf85','#f0a500','#e05c5c','#aaaacc'];
+
+let lineChart, donutChart, barChart, hbarChart;
+
+function getKey() {
+  if (activeRegion !== 'all') return 'r_' + activeRegion;
+  if (activeCat !== 'all')    return 'c_' + activeCat.replace(/ /g,'_');
+  return 'all';
+}
+
+function setFilter(type, val) {
+  if (type === 'region') {
+    activeRegion = val;
+    activeCat = 'all';
+    document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    // reset cat buttons
+    document.querySelectorAll('.filters .btn')[6].classList.add('active');
+  } else {
+    activeCat = val;
+    activeRegion = 'all';
+    document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.filters .btn')[0].classList.add('active');
+  }
+  render();
+}
+
+function render() {
+  const key = getKey();
+  const d = ALL_DATA[key] || ALL_DATA['all'];
+  
+  // KPIs
+  document.getElementById('kpi-revenue').textContent = d.kpis.revenue;
+  document.getElementById('kpi-profit').textContent  = d.kpis.profit;
+  document.getElementById('kpi-margin').textContent  = d.kpis.margin;
+  document.getElementById('kpi-orders').textContent  = d.kpis.orders;
+
+  // Line chart
+  if (lineChart) lineChart.destroy();
+  lineChart = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: d.monthly.labels,
+      datasets: [
+        { label:'Sales (₹ Lakh)', data: d.monthly.sales, borderColor:'#6c63ff',
+           backgroundColor:'rgba(108,99,255,0.08)', fill:true,
+           borderWidth:2.5, pointRadius:3, tension:0.35 },
+        { label:'Profit (₹ Lakh)', data: d.monthly.profit, borderColor:'#3aaf85',
+           backgroundColor:'transparent', borderWidth:2, borderDash:[5,4],
+           pointRadius:3, tension:0.35 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ labels:{ color:'#ccc', font:{ size:11 } } } },
+      scales:{
+        x:{ ticks:{ color:'#888', maxRotation:35, font:{size:9} },
+              grid:{ color:'#222244' } },
+        y:{ ticks:{ color:'#888', callback:v=>'₹'+v+'L' },
+              grid:{ color:'#222244' } }
+      }
+    }
+  });
+
+  // Donut
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: d.category.labels,
+      datasets: [{ data: d.category.sales,
+                    backgroundColor: COLORS,
+                    borderColor: '#0f0e17', borderWidth:3, hoverOffset:6 }]
+    },
+    options: {
+      responsive:true, cutout:'58%',
+      plugins:{
+        legend:{ labels:{ color:'#ccc', font:{size:11} } },
+        tooltip:{ callbacks:{ label: ctx => ' ₹'+ctx.parsed+'L' } }
+      }
+    }
+  });
+
+  // Bar - region
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: d.region.labels,
+      datasets: [{ label:'Sales (₹ Lakh)', data: d.region.sales,
+                    backgroundColor: COLORS, borderRadius:6, borderSkipped:false }]
+    },
+    options: {
+      responsive:true, indexAxis:'x',
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:'#ccc', font:{size:11} }, grid:{ color:'#222244' } },
+        y:{ ticks:{ color:'#888', callback:v=>'₹'+v+'L' }, grid:{ color:'#222244' } }
+      }
+    }
+  });
+
+  // H-bar - sub-cat
+  if (hbarChart) hbarChart.destroy();
+  hbarChart = new Chart(document.getElementById('hbarChart'), {
+    type: 'bar',
+    data: {
+      labels: d.sub.labels,
+      datasets: [{ label:'Sales (₹ Lakh)', data: d.sub.sales,
+                    backgroundColor:'#3aaf85', borderRadius:4 }]
+    },
+    options: {
+      responsive:true, indexAxis:'y',
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:'#888', callback:v=>'₹'+v+'L' }, grid:{ color:'#222244' } },
+        y:{ ticks:{ color:'#ccc', font:{size:10} }, grid:{ color:'#1a1a2e' } }
+      }
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

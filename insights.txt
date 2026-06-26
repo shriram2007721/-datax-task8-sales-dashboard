@@ -1,0 +1,57 @@
+SALES DASHBOARD — KEY INSIGHTS
+Task 8 | DataX Labs Data Analyst Internship
+Dataset: Superstore_Sales.csv (Jan 2023 – Dec 2024)
+============================================================
+
+INSIGHT 1 — West Region is the Top Performer
+----------------------------------------------
+The West region generated ₹172 Lakh in total sales across 2 years —
+the highest of all 4 regions and approximately 32% of overall revenue.
+The East region follows closely at ₹137 Lakh. The South region had the
+lowest sales at ₹97 Lakh, representing a significant growth opportunity.
+
+RECOMMENDATION: Allocate more marketing budget to the South and Central
+regions to close the ≈43% gap with the West.
+
+
+INSIGHT 2 — Technology Dominates at 71.8% Revenue Share
+---------------------------------------------------------
+Technology (Laptops, Phones, Printers) accounts for nearly 72% of total
+revenue despite being just one of three categories. Laptops alone drove
+₹244 Lakh — the single highest sub-category. However, Technology also
+carries the lowest profit margin (~12–14%) due to high cost prices.
+Office Supplies, while small in revenue (1.8%), has the highest margin
+(~40%), making it a high-efficiency category.
+
+RECOMMENDATION: Balance the portfolio — push Office Supplies volumes
+to improve overall margin without requiring more cost.
+
+
+INSIGHT 3 — Q4 (Oct–Dec) Consistently Peaks Each Year
+--------------------------------------------------------
+Both 2023 and 2024 show a clear revenue spike in Q4, with November
+being the single best month in both years (Diwali / festive season
+effect). The 2024 November peak reached ₹35+ Lakh vs ₹25 Lakh in 2023
+— a ~40% YoY increase for the same month.
+
+RECOMMENDATION: Front-load inventory and marketing spend before October
+to capture maximum festive season demand.
+
+
+INSIGHT 4 — Revenue Grew ~18% YoY but Margin Stayed Flat
+----------------------------------------------------------
+Total 2024 revenue was approximately 18% higher than 2023. However,
+overall profit margin remained flat at ~12.7%. This means cost growth
+kept pace with revenue growth. The main drag: high-discount orders
+(Discount ≥ 15%) in Technology reduce margins by 50% or more.
+
+RECOMMENDATION: Implement a discount threshold policy — cap Technology
+discounts at 10% to protect margins while still driving volume.
+
+
+BONUS INSIGHT 5 — Office Supplies: High Margin, Low Volume
+-----------------------------------------------------------
+Office Supplies (Paper, Binders, Pens) account for only 1.8% of revenue
+but have margins of 38–42%. If volume grew 5×, this category could
+contribute the same profit as Furniture at a fraction of the cost.
+Currently underserved across all 4 regions.
